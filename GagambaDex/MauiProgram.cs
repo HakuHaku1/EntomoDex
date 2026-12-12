@@ -22,6 +22,7 @@ namespace GagambaDex
 			builder.Services.AddSingleton<FileService>();
 			builder.Services.AddSingleton<FirstLaunchService>();
 			builder.Services.AddSingleton<SettingsService>();
+			builder.Services.AddSingleton<RestApiService>();
 			builder.Services.AddSingleton<InsectClassifierService>();
 			builder.Services.AddTransient<LoadingViewModel>();
 			builder.Services.AddTransient<LoadingPage>();

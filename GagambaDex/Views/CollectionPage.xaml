@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GagambaDex.Views.CollectionPage"
              Title="Collection">
-    <Grid RowDefinitions="Auto,Auto,Auto,*"
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*"
           Padding="18"
           RowSpacing="12">
         <Border Grid.Row="0"
@@ -31,13 +31,28 @@
                        VerticalOptions="Center" />
             </Grid>
         </Border>
-        <Button Grid.Row="1"
-                Text="Export collection"
-                Command="{Binding ExportCommand}"
-                BackgroundColor="{StaticResource JungleAmber}"
-                TextColor="{StaticResource CanopyDark}" />
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="10">
+            <Button Grid.Column="0"
+                    Text="Export collection"
+                    Command="{Binding ExportCommand}"
+                    BackgroundColor="{StaticResource JungleAmber}"
+                    TextColor="{StaticResource CanopyDark}" />
+            <Label Grid.Column="1"
+                   Text="REST API"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource Primary}"
+                   HorizontalTextAlignment="End"
+                   VerticalOptions="Center" />
+        </Grid>
         <HorizontalStackLayout Grid.Row="2"
                                Spacing="12">
+            <Label Text="Sightings date"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center" />
+            <DatePicker Date="{Binding SelectedDate}"
+                        MinimumDate="2020-01-01" />
             <Label Text="Discoveries by Order"
                    FontAttributes="Bold"
                    VerticalOptions="Center" />
@@ -54,7 +69,52 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </HorizontalStackLayout>
-        <CollectionView Grid.Row="3"
+        <Border Grid.Row="3"
+                Padding="12"
+                Stroke="{StaticResource JungleLine}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="REST API CRUD"
+                       FontAttributes="Bold"
+                       FontSize="18" />
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           Text="Record ID (1–100)"
+                           VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding RemoteRecordId}"
+                           Keyboard="Numeric"
+                           Placeholder="Example: 1" />
+                </Grid>
+                <Entry Text="{Binding RemoteTitle}"
+                       Placeholder="Record title" />
+                <Entry Text="{Binding RemoteBody}"
+                       Placeholder="Record body" />
+                <Button Text="Upload collection export"
+                        Command="{Binding UploadExportCommand}"
+                        BackgroundColor="{StaticResource JungleAmber}"
+                        TextColor="{StaticResource CanopyDark}" />
+                <Grid ColumnDefinitions="*,*,*,*"
+                      ColumnSpacing="6">
+                    <Button Grid.Column="0"
+                            Text="GET"
+                            Command="{Binding RestGetCommand}" />
+                    <Button Grid.Column="1"
+                            Text="POST"
+                            Command="{Binding RestPostCommand}" />
+                    <Button Grid.Column="2"
+                            Text="PUT"
+                            Command="{Binding RestPutCommand}" />
+                    <Button Grid.Column="3"
+                            Text="DELETE"
+                            Command="{Binding RestDeleteCommand}" />
+                </Grid>
+                <Label Text="{Binding RestResponse}"
+                       TextColor="{StaticResource Primary}"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+        <CollectionView Grid.Row="4"
                         ItemsSource="{Binding Captures}">
             <CollectionView.EmptyView>
                 <Label Text="No captures yet."
@@ -88,7 +148,7 @@
                     </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <VerticalStackLayout Grid.Row="3"
+        <VerticalStackLayout Grid.Row="4"
                              InputTransparent="True"
                              VerticalOptions="End">
             <ActivityIndicator IsRunning="{Binding IsBusy}"

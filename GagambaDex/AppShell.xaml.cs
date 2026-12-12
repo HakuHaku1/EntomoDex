@@ -12,6 +12,37 @@ namespace GagambaDex
 		{
 			InitializeComponent();
 
+			var flyout = new FlyoutItem
+			{
+				Title = "GagambaDex",
+				Route = "menu"
+			};
+			flyout.Items.Add(new ShellContent
+			{
+				Title = "Field Guide",
+				Route = "FlyoutDexPage",
+				Content = dexPage
+			});
+			flyout.Items.Add(new ShellContent
+			{
+				Title = "Insect Scanner",
+				Route = "FlyoutScanPage",
+				Content = scanPage
+			});
+			flyout.Items.Add(new ShellContent
+			{
+				Title = "Field Collection",
+				Route = "FlyoutCollectionPage",
+				Content = collectionPage
+			});
+			flyout.Items.Add(new ShellContent
+			{
+				Title = "Settings",
+				Route = "FlyoutSettingsPage",
+				Content = settingsPage
+			});
+			Items.Add(flyout);
+
 			var tabBar = new TabBar();
 			tabBar.Items.Add(new ShellContent
 			{
