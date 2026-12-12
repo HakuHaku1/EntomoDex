@@ -17,6 +17,7 @@ public sealed class SettingsService
 	private const string DarkModeKey = "DarkMode";
 	private const string SortOrderKey = "SortOrder";
 	private const string ShowLockedEntriesKey = "ShowLockedEntries";
+	private const string IncludeLocationInExportsKey = "IncludeLocationInExports";
 	private const string ConfidenceThresholdKey = "ConfidenceThreshold";
 
 	public string TrainerName => Preferences.Default.Get(TrainerNameKey, DefaultTrainerName);
@@ -26,6 +27,8 @@ public sealed class SettingsService
 	public string SortOrder => Preferences.Default.Get(SortOrderKey, DefaultSortOrder);
 
 	public bool ShowLockedEntries => Preferences.Default.Get(ShowLockedEntriesKey, true);
+
+	public bool IncludeLocationInExports => Preferences.Default.Get(IncludeLocationInExportsKey, true);
 
 	public double ConfidenceThreshold => Math.Clamp(
 		Preferences.Default.Get(ConfidenceThresholdKey, DefaultConfidenceThreshold),
@@ -37,6 +40,7 @@ public sealed class SettingsService
 		bool darkMode,
 		string? sortOrder,
 		bool showLockedEntries,
+		bool includeLocationInExports,
 		double confidenceThreshold)
 	{
 		var normalizedTrainerName = string.IsNullOrWhiteSpace(trainerName)
@@ -50,6 +54,7 @@ public sealed class SettingsService
 		Preferences.Default.Set(DarkModeKey, darkMode);
 		Preferences.Default.Set(SortOrderKey, normalizedSortOrder);
 		Preferences.Default.Set(ShowLockedEntriesKey, showLockedEntries);
+		Preferences.Default.Set(IncludeLocationInExportsKey, includeLocationInExports);
 		Preferences.Default.Set(ConfidenceThresholdKey, Math.Clamp(confidenceThreshold, 0, 1));
 
 		ApplyTheme(darkMode);

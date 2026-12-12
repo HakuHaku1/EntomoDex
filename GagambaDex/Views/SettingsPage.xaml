@@ -53,6 +53,16 @@
                                 IsToggled="{Binding ShowLockedEntries}" />
                     </Grid>
 
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               Text="Include location in exports"
+                               VerticalOptions="Center" />
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding IncludeLocationInExports}"
+                                  VerticalOptions="Center" />
+                    </Grid>
+
                     <Label Text="AI confidence threshold" />
                     <Grid ColumnDefinitions="*,Auto"
                           ColumnSpacing="12">

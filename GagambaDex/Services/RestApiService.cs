@@ -26,6 +26,37 @@ public sealed class RestApiService
 		_httpClient.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 	}
 
+	public async Task<RestName> GetNameAsync(int id, CancellationToken cancellationToken = default)
+	{
+		var name = await _httpClient.GetFromJsonAsync<RestName>(
+			$"users/{id}",
+			JsonSerializerOptions.Web,
+			cancellationToken);
+		return name ?? throw new InvalidDataException("The REST API returned an empty name record.");
+	}
+
+	public async Task<RestName> CreateNameAsync(string name, CancellationToken cancellationToken = default)
+	{
+		using var response = await _httpClient.PostAsJsonAsync("users", new { name }, cancellationToken);
+		response.EnsureSuccessStatusCode();
+		return await response.Content.ReadFromJsonAsync<RestName>(JsonSerializerOptions.Web, cancellationToken)
+			?? throw new InvalidDataException("The REST API returned an empty name record.");
+	}
+
+	public async Task<RestName> UpdateNameAsync(int id, string name, CancellationToken cancellationToken = default)
+	{
+		using var response = await _httpClient.PutAsJsonAsync($"users/{id}", new RestName(id, name), cancellationToken);
+		response.EnsureSuccessStatusCode();
+		return await response.Content.ReadFromJsonAsync<RestName>(JsonSerializerOptions.Web, cancellationToken)
+			?? throw new InvalidDataException("The REST API returned an empty name record.");
+	}
+
+	public async Task DeleteNameAsync(int id, CancellationToken cancellationToken = default)
+	{
+		using var response = await _httpClient.DeleteAsync($"users/{id}", cancellationToken);
+		response.EnsureSuccessStatusCode();
+	}
+
 	public async Task<RestPost> GetAsync(int id, CancellationToken cancellationToken = default)
 	{
 		var post = await _httpClient.GetFromJsonAsync<RestPost>(

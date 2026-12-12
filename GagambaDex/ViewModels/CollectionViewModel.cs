@@ -12,20 +12,25 @@ public partial class CollectionViewModel : ObservableObject
 	private readonly DatabaseService _databaseService;
 	private readonly FileService _fileService;
 	private readonly RestApiService _restApiService;
+	private readonly SettingsService _settingsService;
 
 	public CollectionViewModel(
 		DatabaseService databaseService,
 		FileService fileService,
-		RestApiService restApiService)
+		RestApiService restApiService,
+		SettingsService settingsService)
 	{
 		_databaseService = databaseService;
 		_fileService = fileService;
 		_restApiService = restApiService;
+		_settingsService = settingsService;
 	}
 
 	public ObservableCollection<CollectionCaptureItem> Captures { get; } = [];
 
 	public ObservableCollection<OrderBreakdown> OrderBreakdown { get; } = [];
+
+	public bool IncludeLocationInExports => _settingsService.IncludeLocationInExports;
 
 	[ObservableProperty]
 	private string progressText = "0/0 discovered";
@@ -46,13 +51,25 @@ public partial class CollectionViewModel : ObservableObject
 	private int remoteRecordId = 1;
 
 	[ObservableProperty]
-	private string remoteTitle = "GagambaDex collection";
+	private CollectionCaptureItem? selectedCapture;
 
 	[ObservableProperty]
-	private string remoteBody = "Share a summary of my local insect sightings.";
+	private string journalTitle = "Field journal entry";
+
+	[ObservableProperty]
+	private string journalNotes = "Add notes about this sighting.";
 
 	[ObservableProperty]
 	private string? restResponse;
+
+	[ObservableProperty]
+	private int nameRecordId = 1;
+
+	[ObservableProperty]
+	private string nameRecord = "GagambaDex Observer";
+
+	[ObservableProperty]
+	private string? nameCrudResponse;
 
 	partial void OnSelectedDateChanged(DateTime value)
 	{
@@ -71,6 +88,19 @@ public partial class CollectionViewModel : ObservableObject
 		}
 	}
 
+	partial void OnSelectedCaptureChanged(CollectionCaptureItem? value)
+	{
+		if (value is null)
+		{
+			return;
+		}
+
+		JournalTitle = $"Sighting: {value.DisplayName}";
+		JournalNotes = string.IsNullOrWhiteSpace(value.Capture.LocationNote)
+			? "Add field notes about this sighting."
+			: value.Capture.LocationNote;
+	}
+
 	public async Task LoadAsync()
 	{
 		if (IsBusy)
@@ -85,10 +115,6 @@ public partial class CollectionViewModel : ObservableObject
 			var species = await _databaseService.GetAllSpeciesAsync();
 			var speciesById = species.ToDictionary(item => item.Id);
 			var captures = await _databaseService.GetAllCapturesAsync();
-			var sightingsOnSelectedDate = captures.Count(item => item.DateCaptured.Date == SelectedDate.Date);
-			RemoteBody = captures.Count == 0
-				? "A GagambaDex user has not recorded any sightings yet."
-				: $"My GagambaDex collection contains {captures.Count} sightings; {sightingsOnSelectedDate} were recorded on {SelectedDate:MMMM d, yyyy}.";
 			var capturesForDate = captures
 				.Where(capture => capture.DateCaptured.Date == SelectedDate.Date)
 				.ToList();
@@ -102,6 +128,13 @@ public partial class CollectionViewModel : ObservableObject
 					Capture = capture,
 					Species = captureSpecies
 				});
+			}
+
+			SelectedCapture = Captures.FirstOrDefault();
+			if (SelectedCapture is null)
+			{
+				JournalTitle = "Field journal entry";
+				JournalNotes = "Add notes about a sighting from your collection.";
 			}
 
 			var discoveredCount = species.Count(item => item.IsDiscovered);
@@ -130,6 +163,7 @@ public partial class CollectionViewModel : ObservableObject
 		}
 
 		RestResponse = "Offline: internet access is required for REST operations.";
+		NameCrudResponse = "Offline: connect to the internet to use name-record CRUD.";
 		ErrorMessage = "No internet connection.";
 		return false;
 	}
@@ -143,9 +177,9 @@ public partial class CollectionViewModel : ObservableObject
 			IsBusy = true;
 			ErrorMessage = null;
 			var record = await _restApiService.GetAsync(RemoteRecordId);
-			RemoteTitle = record.Title;
-			RemoteBody = record.Body;
-			RestResponse = $"GET succeeded: #{record.Id} - {record.Title}";
+			JournalTitle = record.Title;
+			JournalNotes = record.Body;
+			RestResponse = $"Journal entry #{record.Id} loaded: {record.Title}";
 		}
 		catch (Exception exception)
 		{
@@ -165,12 +199,10 @@ public partial class CollectionViewModel : ObservableObject
 			var record = await _restApiService.PostAsync(new RestPost(
 				1,
 				0,
-				string.IsNullOrWhiteSpace(RemoteTitle) ? "GagambaDex collection" : RemoteTitle,
-				string.IsNullOrWhiteSpace(RemoteBody)
-					? $"My GagambaDex collection contains {Captures.Count} sightings."
-					: RemoteBody));
-			RemoteRecordId = 1;
-			RestResponse = $"POST succeeded: created record #{record.Id}";
+				string.IsNullOrWhiteSpace(JournalTitle) ? "Field journal entry" : JournalTitle.Trim(),
+				BuildJournalBody()));
+			RemoteRecordId = record.Id is >= 1 and <= 100 ? record.Id : RemoteRecordId;
+			RestResponse = $"Journal entry submitted (demo API response ID: {record.Id}).";
 		}
 		catch (Exception exception)
 		{
@@ -192,9 +224,9 @@ public partial class CollectionViewModel : ObservableObject
 				new RestPost(
 					1,
 					RemoteRecordId,
-					string.IsNullOrWhiteSpace(RemoteTitle) ? "GagambaDex collection" : RemoteTitle,
-					RemoteBody));
-			RestResponse = $"PUT succeeded: updated record #{record.Id}";
+					string.IsNullOrWhiteSpace(JournalTitle) ? "Field journal entry" : JournalTitle.Trim(),
+					BuildJournalBody()));
+			RestResponse = $"Journal entry #{record.Id} updated (demo API).";
 		}
 		catch (Exception exception)
 		{
@@ -211,14 +243,119 @@ public partial class CollectionViewModel : ObservableObject
 		{
 			IsBusy = true;
 			ErrorMessage = null;
+			var confirmed = await Shell.Current.DisplayAlert(
+				"Delete journal entry?",
+				$"Send a request to delete demo journal entry #{RemoteRecordId}? This will not delete your local sighting.",
+				"Delete",
+				"Cancel");
+			if (!confirmed)
+			{
+				return;
+			}
+
 			await _restApiService.DeleteAsync(RemoteRecordId);
-			RestResponse = $"DELETE succeeded: removed record #{RemoteRecordId}";
+			RestResponse = $"Delete request sent for journal entry #{RemoteRecordId} (demo API).";
 		}
 		catch (Exception exception)
 		{
 			RestResponse = $"DELETE failed: {exception.Message}";
 		}
 		finally { IsBusy = false; }
+	}
+
+	[RelayCommand]
+	private async Task GetNameAsync()
+	{
+		if (!IsInternetAvailable()) return;
+		try
+		{
+			IsBusy = true;
+			var result = await _restApiService.GetNameAsync(NameRecordId);
+			NameRecord = result.Name;
+			NameCrudResponse = $"GET succeeded: loaded name record #{result.Id}.";
+		}
+		catch (Exception exception)
+		{
+			NameCrudResponse = $"GET failed: {exception.Message}";
+		}
+		finally { IsBusy = false; }
+	}
+
+	[RelayCommand]
+	private async Task CreateNameAsync()
+	{
+		if (!IsInternetAvailable()) return;
+		if (string.IsNullOrWhiteSpace(NameRecord))
+		{
+			NameCrudResponse = "Enter a name before creating a record.";
+			return;
+		}
+		try
+		{
+			IsBusy = true;
+			var result = await _restApiService.CreateNameAsync(NameRecord.Trim());
+			NameRecordId = result.Id is >= 1 and <= 10 ? result.Id : NameRecordId;
+			NameCrudResponse = $"POST succeeded: created name record #{result.Id}.";
+		}
+		catch (Exception exception)
+		{
+			NameCrudResponse = $"POST failed: {exception.Message}";
+		}
+		finally { IsBusy = false; }
+	}
+
+	[RelayCommand]
+	private async Task UpdateNameAsync()
+	{
+		if (!IsInternetAvailable()) return;
+		if (string.IsNullOrWhiteSpace(NameRecord))
+		{
+			NameCrudResponse = "Enter a name before updating the record.";
+			return;
+		}
+		try
+		{
+			IsBusy = true;
+			var result = await _restApiService.UpdateNameAsync(NameRecordId, NameRecord.Trim());
+			NameCrudResponse = $"PUT succeeded: updated name record #{result.Id}.";
+		}
+		catch (Exception exception)
+		{
+			NameCrudResponse = $"PUT failed: {exception.Message}";
+		}
+		finally { IsBusy = false; }
+	}
+
+	[RelayCommand]
+	private async Task DeleteNameAsync()
+	{
+		if (!IsInternetAvailable()) return;
+		var confirmed = await Shell.Current.DisplayAlert(
+			"Delete name record?",
+			$"Send a request to delete name record #{NameRecordId}?",
+			"Delete",
+			"Cancel");
+		if (!confirmed) return;
+		try
+		{
+			IsBusy = true;
+			await _restApiService.DeleteNameAsync(NameRecordId);
+			NameCrudResponse = $"DELETE succeeded for name record #{NameRecordId}.";
+		}
+		catch (Exception exception)
+		{
+			NameCrudResponse = $"DELETE failed: {exception.Message}";
+		}
+		finally { IsBusy = false; }
+	}
+
+	private string BuildJournalBody()
+	{
+		var capture = SelectedCapture?.Capture;
+		var sightingDetails = capture is null
+			? "No local sighting linked."
+			: $"Species: {SelectedCapture!.DisplayName}; Date: {capture.DateCaptured:g}; Location: {capture.LocationNote ?? "Not provided"}; Confidence: {capture.AiConfidence:P0}.";
+		return $"{sightingDetails}{Environment.NewLine}{Environment.NewLine}Field notes: {JournalNotes.Trim()}";
 	}
 
 	private async Task<CollectionExport> CreateExportAsync()
@@ -243,7 +380,7 @@ public partial class CollectionViewModel : ObservableObject
 					CommonName = captureSpecies?.CommonName,
 					PhotoPath = capture.PhotoPath,
 					DateCaptured = capture.DateCaptured,
-					LocationNote = capture.LocationNote,
+					LocationNote = IncludeLocationInExports ? capture.LocationNote : null,
 					AiConfidence = capture.AiConfidence,
 					IsManualEntry = capture.IsManualEntry
 				};

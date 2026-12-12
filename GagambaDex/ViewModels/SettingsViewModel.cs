@@ -15,6 +15,7 @@ public partial class SettingsViewModel : ObservableObject
 		DarkMode = settingsService.DarkMode;
 		SortOrder = settingsService.SortOrder;
 		ShowLockedEntries = settingsService.ShowLockedEntries;
+		IncludeLocationInExports = settingsService.IncludeLocationInExports;
 		ConfidenceThreshold = settingsService.ConfidenceThreshold;
 	}
 
@@ -31,6 +32,9 @@ public partial class SettingsViewModel : ObservableObject
 
 	[ObservableProperty]
 	private bool showLockedEntries = true;
+
+	[ObservableProperty]
+	private bool includeLocationInExports = true;
 
 	[ObservableProperty]
 	private double confidenceThreshold = SettingsService.DefaultConfidenceThreshold;
@@ -51,6 +55,7 @@ public partial class SettingsViewModel : ObservableObject
 			DarkMode,
 			SortOrder,
 			ShowLockedEntries,
+			IncludeLocationInExports,
 			ConfidenceThreshold);
 
 		SaveStatus = "Settings saved.";

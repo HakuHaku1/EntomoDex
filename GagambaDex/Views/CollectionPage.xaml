@@ -3,9 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GagambaDex.Views.CollectionPage"
              Title="Collection">
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*"
-          Padding="18"
-          RowSpacing="12">
+    <Grid>
+        <CollectionView ItemsSource="{Binding Captures}"
+                        SelectionMode="None">
+            <CollectionView.Header>
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                      Padding="18"
+                      RowSpacing="12">
         <Border Grid.Row="0"
                 BackgroundColor="{StaticResource CanopyDark}"
                 StrokeThickness="0"
@@ -73,23 +77,35 @@
                 Padding="12"
                 Stroke="{StaticResource JungleLine}">
             <VerticalStackLayout Spacing="8">
-                <Label Text="REST API CRUD"
+                <Label Text="Sighting Journal"
                        FontAttributes="Bold"
                        FontSize="18" />
+                <Label Text="Choose a saved sighting, add field notes, then use the buttons to send a journal entry to the demo REST API."
+                       FontSize="12"
+                       TextColor="{StaticResource Gray600}" />
+                <Picker ItemsSource="{Binding Captures}"
+                        ItemDisplayBinding="{Binding DisplayName}"
+                        SelectedItem="{Binding SelectedCapture}"
+                        Title="Choose a saved sighting" />
                 <Grid ColumnDefinitions="Auto,*"
                       ColumnSpacing="10">
                     <Label Grid.Column="0"
-                           Text="Record ID (1–100)"
+                           Text="Entry ID"
                            VerticalOptions="Center" />
                     <Entry Grid.Column="1"
                            Text="{Binding RemoteRecordId}"
                            Keyboard="Numeric"
-                           Placeholder="Example: 1" />
+                           Placeholder="1–100" />
                 </Grid>
-                <Entry Text="{Binding RemoteTitle}"
-                       Placeholder="Record title" />
-                <Entry Text="{Binding RemoteBody}"
-                       Placeholder="Record body" />
+                <Entry Text="{Binding JournalTitle}"
+                       Placeholder="Journal entry title" />
+                <Editor Text="{Binding JournalNotes}"
+                        Placeholder="Write your field notes..."
+                        AutoSize="TextChanges"
+                        MinimumHeightRequest="90" />
+                <Label Text="REST actions use JSONPlaceholder for demonstration; remote changes are not permanently stored."
+                       FontSize="11"
+                       TextColor="{StaticResource Gray600}" />
                 <Button Text="Upload collection export"
                         Command="{Binding UploadExportCommand}"
                         BackgroundColor="{StaticResource JungleAmber}"
@@ -97,30 +113,69 @@
                 <Grid ColumnDefinitions="*,*,*,*"
                       ColumnSpacing="6">
                     <Button Grid.Column="0"
-                            Text="GET"
+                            Text="Load"
                             Command="{Binding RestGetCommand}" />
                     <Button Grid.Column="1"
-                            Text="POST"
+                            Text="Add"
                             Command="{Binding RestPostCommand}" />
                     <Button Grid.Column="2"
-                            Text="PUT"
+                            Text="Update"
                             Command="{Binding RestPutCommand}" />
                     <Button Grid.Column="3"
-                            Text="DELETE"
+                            Text="Delete"
                             Command="{Binding RestDeleteCommand}" />
                 </Grid>
                 <Label Text="{Binding RestResponse}"
                        TextColor="{StaticResource Primary}"
                        HorizontalTextAlignment="Center" />
+                <BoxView HeightRequest="1"
+                         BackgroundColor="{StaticResource JungleLine}" />
+                <Label Text="CO2: Name Records CRUD"
+                       FontAttributes="Bold"
+                       FontSize="16" />
+                <Label Text="Try REST create, read, update, and delete operations for a name record. JSONPlaceholder is a demo service."
+                       FontSize="12"
+                       TextColor="{StaticResource Gray600}" />
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           Text="Name record ID (1–10)"
+                           VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding NameRecordId}"
+                           Keyboard="Numeric"
+                           Placeholder="Example: 1" />
+                </Grid>
+                <Entry Text="{Binding NameRecord}"
+                       Placeholder="Enter a name" />
+                <Grid ColumnDefinitions="*,*,*,*"
+                      ColumnSpacing="6">
+                    <Button Grid.Column="0"
+                            Text="GET"
+                            Command="{Binding GetNameCommand}" />
+                    <Button Grid.Column="1"
+                            Text="POST"
+                            Command="{Binding CreateNameCommand}" />
+                    <Button Grid.Column="2"
+                            Text="PUT"
+                            Command="{Binding UpdateNameCommand}" />
+                    <Button Grid.Column="3"
+                            Text="DELETE"
+                            Command="{Binding DeleteNameCommand}" />
+                </Grid>
+                <Label Text="{Binding NameCrudResponse}"
+                       TextColor="{StaticResource Primary}"
+                       HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
         </Border>
-        <CollectionView Grid.Row="4"
-                        ItemsSource="{Binding Captures}">
-            <CollectionView.EmptyView>
-                <Label Text="No captures yet."
-                       HorizontalTextAlignment="Center" />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
+            </Grid>
+        </CollectionView.Header>
+        <CollectionView.EmptyView>
+            <Label Text="No captures yet."
+                   HorizontalTextAlignment="Center"
+                   Padding="18" />
+        </CollectionView.EmptyView>
+        <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border Margin="0,4"
                             Padding="12">
@@ -148,7 +203,7 @@
                     </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <VerticalStackLayout Grid.Row="4"
+        <VerticalStackLayout
                              InputTransparent="True"
                              VerticalOptions="End">
             <ActivityIndicator IsRunning="{Binding IsBusy}"
