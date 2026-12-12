@@ -1,6 +1,6 @@
-# GagambaDex
+# EntomoDex
 
-GagambaDex is an offline-first insect field guide and photo-identification app. It lets users browse a species catalog, scan an insect from a camera or gallery image, and keep a local collection of sightings.
+EntomoDex is an offline-first insect field guide and photo-identification app. It lets users browse a species catalog, scan an insect from a camera or gallery image, and keep a local collection of sightings.
 
 > Developed for our **Intermediate Mobile Programming** course by **Mikaela Paula R. Orillosa**, **Luis Fernando A. Nival**, and **Hakuryu A. Kato**.
 

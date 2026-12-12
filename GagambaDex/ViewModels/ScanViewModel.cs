@@ -45,6 +45,9 @@ public partial class ScanViewModel : ObservableObject
 	[ObservableProperty]
 	private string statusMessage = "Capture an insect to identify it.";
 
+	[ObservableProperty]
+	private bool hasLowConfidence;
+
 	[RelayCommand]
 	private async Task CapturePhotoAsync()
 	{
@@ -157,6 +160,7 @@ public partial class ScanViewModel : ObservableObject
 	{
 		Predictions.Clear();
 		SelectedPrediction = null;
+		HasLowConfidence = false;
 
 		try
 		{
@@ -171,9 +175,15 @@ public partial class ScanViewModel : ObservableObject
 				index++;
 			}
 
+			// The top prediction is below the confidence threshold, so treat it as no
+			// confident match (e.g. a blurry photo or something that is not a known insect).
+			HasLowConfidence = Predictions.Count > 0 && !Predictions[0].IsLikelyMatch;
+
 			StatusMessage = Predictions.Count == 0
 				? "No predictions were returned."
-				: "Choose the correct prediction or add an unknown sighting.";
+				: HasLowConfidence
+					? "No confident match. This may not be a known insect — you can save it as an unknown sighting."
+					: "Choose the correct prediction or add an unknown sighting.";
 		}
 		catch (ClassifierException exception)
 		{
@@ -201,6 +211,7 @@ public partial class ScanViewModel : ObservableObject
 			StatusMessage = "Sighting saved to your collection.";
 			Predictions.Clear();
 			SelectedPrediction = null;
+			HasLowConfidence = false;
 			PhotoPath = null;
 			LocationNote = string.Empty;
 		}

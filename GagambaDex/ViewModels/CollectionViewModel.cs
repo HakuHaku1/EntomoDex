@@ -54,6 +54,9 @@ public partial class CollectionViewModel : ObservableObject
 	private CollectionCaptureItem? selectedCapture;
 
 	[ObservableProperty]
+	private bool hasSelectedCapture;
+
+	[ObservableProperty]
 	private string journalTitle = "Field journal entry";
 
 	[ObservableProperty]
@@ -66,7 +69,7 @@ public partial class CollectionViewModel : ObservableObject
 	private int nameRecordId = 1;
 
 	[ObservableProperty]
-	private string nameRecord = "GagambaDex Observer";
+	private string nameRecord = "EntomoDex Observer";
 
 	[ObservableProperty]
 	private string? nameCrudResponse;
@@ -90,6 +93,7 @@ public partial class CollectionViewModel : ObservableObject
 
 	partial void OnSelectedCaptureChanged(CollectionCaptureItem? value)
 	{
+		HasSelectedCapture = value is not null;
 		if (value is null)
 		{
 			return;
@@ -144,6 +148,71 @@ public partial class CollectionViewModel : ObservableObject
 			{
 				OrderBreakdown.Add(breakdown);
 			}
+		}
+		catch (Exception exception)
+		{
+			ErrorMessage = exception.Message;
+		}
+		finally
+		{
+			IsBusy = false;
+		}
+	}
+
+	[RelayCommand]
+	private async Task SaveSightingNotesAsync()
+	{
+		if (SelectedCapture is null)
+		{
+			StatusMessage = "Select a saved sighting first.";
+			return;
+		}
+
+		try
+		{
+			IsBusy = true;
+			ErrorMessage = null;
+			SelectedCapture.Capture.LocationNote = JournalNotes.Trim();
+			await _databaseService.UpdateCaptureAsync(SelectedCapture.Capture);
+			StatusMessage = $"Field notes saved for {SelectedCapture.DisplayName}.";
+			await LoadAsync();
+		}
+		catch (Exception exception)
+		{
+			ErrorMessage = exception.Message;
+		}
+		finally
+		{
+			IsBusy = false;
+		}
+	}
+
+	[RelayCommand]
+	private async Task DeleteSightingAsync()
+	{
+		if (SelectedCapture is null)
+		{
+			StatusMessage = "Select a saved sighting first.";
+			return;
+		}
+
+		var confirmed = await Shell.Current.DisplayAlert(
+			"Delete sighting?",
+			$"Permanently remove the local sighting \"{SelectedCapture.DisplayName}\" from your collection?",
+			"Delete",
+			"Cancel");
+		if (!confirmed)
+		{
+			return;
+		}
+
+		try
+		{
+			IsBusy = true;
+			ErrorMessage = null;
+			await _databaseService.DeleteCaptureAsync(SelectedCapture.Capture);
+			StatusMessage = "Sighting deleted from your collection.";
+			await LoadAsync();
 		}
 		catch (Exception exception)
 		{

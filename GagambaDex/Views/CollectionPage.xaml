@@ -103,6 +103,24 @@
                         Placeholder="Write your field notes..."
                         AutoSize="TextChanges"
                         MinimumHeightRequest="90" />
+                <Label Text="Local sighting (SQLite): edit the notes above and save, or delete the selected sighting from your collection."
+                       FontSize="11"
+                       TextColor="{StaticResource Gray600}" />
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="6">
+                    <Button Grid.Column="0"
+                            Text="Save notes"
+                            Command="{Binding SaveSightingNotesCommand}"
+                            IsEnabled="{Binding HasSelectedCapture}" />
+                    <Button Grid.Column="1"
+                            Text="Delete sighting"
+                            Command="{Binding DeleteSightingCommand}"
+                            IsEnabled="{Binding HasSelectedCapture}"
+                            BackgroundColor="{StaticResource JungleAmber}"
+                            TextColor="{StaticResource CanopyDark}" />
+                </Grid>
+                <BoxView HeightRequest="1"
+                         BackgroundColor="{StaticResource JungleLine}" />
                 <Label Text="REST actions use JSONPlaceholder for demonstration; remote changes are not permanently stored."
                        FontSize="11"
                        TextColor="{StaticResource Gray600}" />

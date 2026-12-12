@@ -6,90 +6,139 @@
     <ScrollView>
         <VerticalStackLayout Padding="18"
                              Spacing="14">
-            <Border BackgroundColor="{StaticResource CanopyDark}"
-                    StrokeThickness="0"
-                    Padding="20">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="FIELD NOTES"
-                           TextColor="{StaticResource JungleAmber}"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           CharacterSpacing="2" />
-                    <Label Text="Identify a visitor"
-                           TextColor="White"
-                           FontSize="25"
-                           FontAttributes="Bold" />
-                    <Label Text="Capture a photo or choose one from your gallery."
-                           TextColor="#D3E5D2"
-                           FontSize="13" />
-                </VerticalStackLayout>
+            <Border Style="{StaticResource HeroCard}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="FIELD NOTES"
+                               Style="{StaticResource HeroEyebrow}" />
+                        <Label Text="Identify a visitor"
+                               Style="{StaticResource HeroTitle}" />
+                        <Label Text="Capture a photo or choose one from your gallery."
+                               Style="{StaticResource HeroSubtitle}" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="1"
+                           Text="🔍"
+                           FontSize="34"
+                           VerticalOptions="Center" />
+                </Grid>
             </Border>
-            <Border BackgroundColor="{StaticResource JungleLeaf}"
-                    StrokeThickness="0"
+
+            <Border Style="{StaticResource Card}"
                     Padding="8">
                 <Image Source="{Binding PhotoPath}"
                        HeightRequest="220"
                        Aspect="AspectFit" />
             </Border>
+
             <ActivityIndicator IsRunning="{Binding IsBusy}"
                                IsVisible="{Binding IsBusy}"
                                HorizontalOptions="Center" />
-            <Button Text="Capture insect"
+
+            <Button Text="📷  Capture insect"
                     Command="{Binding CapturePhotoCommand}" />
-            <Button Text="Choose image from gallery"
+            <Button Text="🖼  Choose image from gallery"
                     Command="{Binding PickPhotoCommand}"
-                    BackgroundColor="{StaticResource JungleAmber}"
-                    TextColor="{StaticResource CanopyDark}" />
+                    Style="{StaticResource SecondaryButton}" />
+
             <Label Text="{Binding StatusMessage}"
-                   HorizontalTextAlignment="Center" />
+                   HorizontalTextAlignment="Center"
+                   Style="{StaticResource Muted}" />
             <Label Text="{Binding ErrorMessage}"
                    TextColor="#B3261E"
                    HorizontalTextAlignment="Center" />
+
+            <Border IsVisible="{Binding HasLowConfidence}"
+                    BackgroundColor="{StaticResource JungleAmber}"
+                    Stroke="Transparent"
+                    StrokeThickness="0"
+                    Padding="14"
+                    StrokeShape="RoundRectangle 14">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="10">
+                    <Label Text="⚠"
+                           FontSize="20"
+                           VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="No confident match. This might not be a known insect — use &quot;Unknown insect / Add Sighting&quot; below to record it."
+                           TextColor="{StaticResource CanopyDark}"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
             <CollectionView ItemsSource="{Binding Predictions}"
                             SelectedItem="{Binding SelectedPrediction}"
                             SelectionMode="Single"
-                            HeightRequest="260">
+                            HeightRequest="300">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Border Margin="0,5"
-                                Padding="16"
-                                StrokeShape="RoundRectangle 18">
-                            <Grid ColumnDefinitions="*,Auto"
-                                  RowDefinitions="Auto,Auto,Auto,Auto">
-                                <Label Grid.Row="0"
-                                       Text="{Binding CommonName}"
-                                       FontAttributes="Bold"
-                                       FontSize="16" />
-                                <Label Grid.Row="1"
-                                       Text="{Binding ScientificName}"
-                                       FontAttributes="Italic"
-                                       TextColor="{StaticResource JungleMuted}" />
-                                <Label Grid.Row="2"
-                                       Text="{Binding Order}" />
-                                <Label Grid.Row="3"
-                                       Text="{Binding Family}" />
-                                <Label Grid.Column="1"
-                                       Grid.Row="0"
-                                       Text="{Binding Confidence, StringFormat='{0:P1}'}"
-                                       FontAttributes="Bold" />
-                                <Label Grid.Column="1"
-                                       Grid.Row="1"
-                                       Grid.RowSpan="3"
-                                       Text="Likely match"
-                                       IsVisible="{Binding IsLikelyMatch}"
-                                       TextColor="Green"
-                                       VerticalOptions="Center" />
-                            </Grid>
+                        <Border Style="{StaticResource Card}"
+                                Margin="0,5">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource JungleLeaf}, Dark={StaticResource CanopyDark}}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding CommonName}"
+                                               FontAttributes="Bold"
+                                               FontSize="16" />
+                                        <Label Text="{Binding ScientificName}"
+                                               FontAttributes="Italic"
+                                               Style="{StaticResource Muted}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Confidence, StringFormat='{0:P1}'}"
+                                           FontAttributes="Bold"
+                                           FontSize="18"
+                                           TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                                <ProgressBar Progress="{Binding Confidence}" />
+                                <Grid ColumnDefinitions="Auto,Auto,*"
+                                      ColumnSpacing="6">
+                                    <Border Grid.Column="0"
+                                            Style="{StaticResource Pill}">
+                                        <Label Text="{Binding Order}"
+                                               Style="{StaticResource PillText}" />
+                                    </Border>
+                                    <Border Grid.Column="1"
+                                            Style="{StaticResource Pill}">
+                                        <Label Text="{Binding Family}"
+                                               Style="{StaticResource PillText}" />
+                                    </Border>
+                                    <Label Grid.Column="2"
+                                           Text="✓ Likely match"
+                                           IsVisible="{Binding IsLikelyMatch}"
+                                           TextColor="{StaticResource Primary}"
+                                           FontAttributes="Bold"
+                                           HorizontalTextAlignment="End"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </VerticalStackLayout>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+
             <Entry Placeholder="Location note"
                    Text="{Binding LocationNote}" />
             <Button Text="Save selected prediction"
                     Command="{Binding SaveSelectedCommand}" />
             <Button Text="Unknown insect / Add Sighting"
-                    Command="{Binding AddSightingCommand}" />
+                    Command="{Binding AddSightingCommand}"
+                    Style="{StaticResource SecondaryButton}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

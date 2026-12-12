@@ -18,7 +18,7 @@ public partial class LoadingViewModel : ObservableObject
 	private double progress;
 
 	[ObservableProperty]
-	private string status = "Preparing GagambaDex...";
+	private string status = "Preparing EntomoDex...";
 
 	[ObservableProperty]
 	private bool isBusy;

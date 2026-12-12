@@ -37,7 +37,8 @@
                                Text="Dark mode"
                                VerticalOptions="Center" />
                         <Switch Grid.Column="1"
-                                IsToggled="{Binding DarkMode}" />
+                                IsToggled="{Binding DarkMode}"
+                                Toggled="OnDarkModeToggled" />
                     </Grid>
 
                     <Label Text="Dex sort order" />
@@ -76,7 +77,7 @@
                     </Grid>
 
                     <Button Text="Save settings"
-                            Command="{Binding SaveCommand}" />
+                            Clicked="OnSaveSettingsClicked" />
                     <Label Text="{Binding SaveStatus}"
                            HorizontalTextAlignment="Center"
                            TextColor="{StaticResource Primary}" />

@@ -2,14 +2,14 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GagambaDex.Views.LoadingPage"
-             Title="Preparing GagambaDex"
+             Title="Preparing EntomoDex"
              Shell.NavBarIsVisible="False">
     <Grid Padding="32"
           RowDefinitions="Auto,Auto,Auto,Auto,Auto"
           RowSpacing="20"
           VerticalOptions="Center">
         <Label Grid.Row="0"
-               Text="GagambaDex"
+               Text="EntomoDex"
                FontSize="32"
                FontAttributes="Bold"
                HorizontalOptions="Center" />

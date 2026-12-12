@@ -12,63 +12,43 @@ namespace GagambaDex
 		{
 			InitializeComponent();
 
+			// A single FlyoutItem that holds several Tabs gives the Shell both a
+			// flyout menu (hamburger) and a bottom tab bar at the same time.
+			// AsMultipleItems lists each tab as its own entry in the flyout, while
+			// the tabs render as the bottom tab bar. Each page instance is used once.
 			var flyout = new FlyoutItem
 			{
-				Title = "GagambaDex",
-				Route = "menu"
+				Title = "EntomoDex",
+				Route = "main",
+				FlyoutDisplayOptions = FlyoutDisplayOptions.AsMultipleItems
 			};
-			flyout.Items.Add(new ShellContent
-			{
-				Title = "Field Guide",
-				Route = "FlyoutDexPage",
-				Content = dexPage
-			});
-			flyout.Items.Add(new ShellContent
-			{
-				Title = "Insect Scanner",
-				Route = "FlyoutScanPage",
-				Content = scanPage
-			});
-			flyout.Items.Add(new ShellContent
-			{
-				Title = "Field Collection",
-				Route = "FlyoutCollectionPage",
-				Content = collectionPage
-			});
-			flyout.Items.Add(new ShellContent
-			{
-				Title = "Settings",
-				Route = "FlyoutSettingsPage",
-				Content = settingsPage
-			});
-			Items.Add(flyout);
 
-			var tabBar = new TabBar();
-			tabBar.Items.Add(new ShellContent
+			flyout.Items.Add(new Tab
 			{
 				Title = "Dex",
 				Route = "DexPage",
-				Content = dexPage
+				Items = { new ShellContent { Content = dexPage } }
 			});
-			tabBar.Items.Add(new ShellContent
+			flyout.Items.Add(new Tab
 			{
 				Title = "Scan",
 				Route = "ScanPage",
-				Content = scanPage
+				Items = { new ShellContent { Content = scanPage } }
 			});
-			tabBar.Items.Add(new ShellContent
+			flyout.Items.Add(new Tab
 			{
 				Title = "Collection",
 				Route = "CollectionPage",
-				Content = collectionPage
+				Items = { new ShellContent { Content = collectionPage } }
 			});
-			tabBar.Items.Add(new ShellContent
+			flyout.Items.Add(new Tab
 			{
 				Title = "Settings",
 				Route = "SettingsPage",
-				Content = settingsPage
+				Items = { new ShellContent { Content = settingsPage } }
 			});
-			Items.Add(tabBar);
+
+			Items.Add(flyout);
 
 			Routing.RegisterRoute("SpeciesDetailPage", typeof(SpeciesDetailPage));
 		}
