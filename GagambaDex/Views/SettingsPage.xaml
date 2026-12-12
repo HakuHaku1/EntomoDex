@@ -1,0 +1,77 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GagambaDex.Views.SettingsPage"
+             Title="Settings">
+    <ScrollView>
+        <VerticalStackLayout Padding="18" Spacing="14">
+            <Border BackgroundColor="{StaticResource CanopyDark}"
+                    StrokeThickness="0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="YOUR TRAIL"
+                           TextColor="{StaticResource JungleAmber}"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           CharacterSpacing="2" />
+                    <Label Text="Field settings"
+                           TextColor="White"
+                           FontSize="25"
+                           FontAttributes="Bold" />
+                    <Label Text="Make the field guide yours."
+                           TextColor="#D3E5D2"
+                           FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Trainer name"
+                           FontAttributes="Bold" />
+                    <Entry Text="{Binding TrainerName}"
+                           Placeholder="Enter your trainer name" />
+
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               Text="Dark mode"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding DarkMode}" />
+                    </Grid>
+
+                    <Label Text="Dex sort order" />
+                    <Picker ItemsSource="{Binding SortOrderOptions}"
+                            SelectedItem="{Binding SortOrder}" />
+
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               Text="Show locked entries"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding ShowLockedEntries}" />
+                    </Grid>
+
+                    <Label Text="AI confidence threshold" />
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+                        <Slider Grid.Column="0"
+                                Minimum="0"
+                                Maximum="1"
+                                Value="{Binding ConfidenceThreshold}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding ConfidenceThreshold, StringFormat='{0:P0}'}"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <Button Text="Save settings"
+                            Command="{Binding SaveCommand}" />
+                    <Label Text="{Binding SaveStatus}"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource Primary}" />
+                </VerticalStackLayout>
+            </Border>
+            </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,46 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GagambaDex.Views.LoadingPage"
+             Title="Preparing GagambaDex"
+             Shell.NavBarIsVisible="False">
+    <Grid Padding="32"
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+          RowSpacing="20"
+          VerticalOptions="Center">
+        <Label Grid.Row="0"
+               Text="GagambaDex"
+               FontSize="32"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <Label Grid.Row="1"
+               Text="Preparing your offline insect collection..."
+               HorizontalTextAlignment="Center"
+               HorizontalOptions="Center" />
+
+        <ProgressBar Grid.Row="2"
+                     Progress="{Binding Progress}"
+                     ProgressColor="#1B5E20"
+                     HeightRequest="8" />
+
+        <ActivityIndicator Grid.Row="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" />
+
+        <VerticalStackLayout Grid.Row="4"
+                             Spacing="12">
+            <Label Text="{Binding Status}"
+                   HorizontalTextAlignment="Center" />
+            <Label Text="{Binding ErrorMessage}"
+                   IsVisible="{Binding HasError}"
+                   TextColor="Red"
+                   HorizontalTextAlignment="Center" />
+            <Button Text="Retry"
+                    Command="{Binding LoadCommand}"
+                    IsVisible="{Binding HasError}"
+                    HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

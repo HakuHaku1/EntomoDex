@@ -1,0 +1,96 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GagambaDex.Views.DexPage"
+             Title="Dex">
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
+          Padding="18"
+          RowSpacing="12">
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource CanopyDark}"
+                StrokeThickness="0"
+                Padding="20">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="FIELD GUIDE"
+                           TextColor="{StaticResource JungleAmber}"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           CharacterSpacing="2" />
+                    <Label Text="Explore the canopy"
+                           TextColor="White"
+                           FontSize="25"
+                           FontAttributes="Bold" />
+                    <Label Text="Meet the small wonders of the wild."
+                           TextColor="#D3E5D2"
+                           FontSize="13" />
+                </VerticalStackLayout>
+                <Label Grid.Column="1"
+                       Text="🌿"
+                       FontSize="34"
+                       VerticalOptions="Center" />
+            </Grid>
+        </Border>
+        <SearchBar Grid.Row="1"
+                   Placeholder="Search insects"
+                   Text="{Binding SearchText}"
+                   TextChanged="OnSearchTextChanged" />
+        <Picker Grid.Row="2"
+                Title="Filter by Order"
+                ItemsSource="{Binding OrderOptions}"
+                SelectedItem="{Binding SelectedOrder}"
+                SelectedIndexChanged="OnOrderChanged" />
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Species}"
+                        ItemsLayout="VerticalGrid,2"
+                        SelectionMode="None"
+                        RemainingItemsThreshold="5"
+                        RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24"
+                                     Spacing="8">
+                    <Label Text="No species found."
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding ErrorMessage}"
+                           HorizontalTextAlignment="Center"
+                           TextColor="Red" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="5"
+                            Padding="14"
+                            StrokeShape="RoundRectangle 18">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type CollectionView}}, Path=BindingContext.OpenSpeciesCommand}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="🪲"
+                                   FontSize="40"
+                                   HorizontalOptions="Center" />
+                            <Label Text="{Binding DisplayName}"
+                                   FontAttributes="Bold"
+                                   FontSize="15"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="{Binding DisplayScientificName}"
+                                   FontSize="12"
+                                   TextColor="{StaticResource JungleMuted}"
+                                   HorizontalTextAlignment="Center" />
+                            <Border BackgroundColor="{StaticResource JungleLeaf}"
+                                    StrokeThickness="0"
+                                    Padding="8,3"
+                                    HorizontalOptions="Center">
+                                <Label Text="{Binding Order}"
+                                       FontSize="10"
+                                       TextColor="{StaticResource CanopyDark}"
+                                       FontAttributes="Bold"
+                                       HorizontalTextAlignment="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

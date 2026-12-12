@@ -1,0 +1,104 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GagambaDex.Views.CollectionPage"
+             Title="Collection">
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
+          Padding="18"
+          RowSpacing="12">
+        <Border Grid.Row="0"
+                BackgroundColor="{StaticResource CanopyDark}"
+                StrokeThickness="0"
+                Padding="20">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="FIELD JOURNAL"
+                           TextColor="{StaticResource JungleAmber}"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           CharacterSpacing="2" />
+                    <Label Text="{Binding ProgressText}"
+                           TextColor="White"
+                           FontSize="24"
+                           FontAttributes="Bold" />
+                    <Label Text="Every encounter adds to your story."
+                           TextColor="#D3E5D2"
+                           FontSize="13" />
+                </VerticalStackLayout>
+                <Label Grid.Column="1"
+                       Text="🍃"
+                       FontSize="34"
+                       VerticalOptions="Center" />
+            </Grid>
+        </Border>
+        <Button Grid.Row="1"
+                Text="Export collection"
+                Command="{Binding ExportCommand}"
+                BackgroundColor="{StaticResource JungleAmber}"
+                TextColor="{StaticResource CanopyDark}" />
+        <HorizontalStackLayout Grid.Row="2"
+                               Spacing="12">
+            <Label Text="Discoveries by Order"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center" />
+            <CollectionView ItemsSource="{Binding OrderBreakdown}"
+                            ItemsLayout="HorizontalList"
+                            HeightRequest="36">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="8,4"
+                                Margin="2">
+                            <Label Text="{Binding Order, StringFormat='{0}'}" />
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </HorizontalStackLayout>
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Captures}">
+            <CollectionView.EmptyView>
+                <Label Text="No captures yet."
+                       HorizontalTextAlignment="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,4"
+                            Padding="12">
+                        <Grid ColumnDefinitions="80,*,Auto"
+                              ColumnSpacing="12">
+                            <Image Grid.Column="0"
+                                   Source="{Binding Capture.PhotoPath}"
+                                   HeightRequest="64"
+                                   WidthRequest="64"
+                                   Aspect="AspectFill" />
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding DisplayName}"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding DisplayScientificName}"
+                                       FontAttributes="Italic" />
+                                <Label Text="{Binding Capture.DateCaptured, StringFormat='{0:g}'}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2"
+                                   Text="{Binding ConfidenceText}"
+                                   VerticalOptions="Center"
+                                   TextColor="{StaticResource Primary}"
+                                   FontAttributes="Bold" />
+                        </Grid>
+                    </Border>
+                    </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <VerticalStackLayout Grid.Row="3"
+                             InputTransparent="True"
+                             VerticalOptions="End">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center" />
+            <Label Text="{Binding StatusMessage}"
+                   HorizontalTextAlignment="Center" />
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="Red"
+                   HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

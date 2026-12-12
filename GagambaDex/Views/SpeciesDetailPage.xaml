@@ -1,0 +1,78 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GagambaDex.Views.SpeciesDetailPage"
+             Title="Species">
+    <ScrollView>
+        <VerticalStackLayout Padding="18"
+                             Spacing="14">
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               HorizontalOptions="Center" />
+            <Border BackgroundColor="{StaticResource CanopyDark}"
+                    StrokeThickness="0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="SPECIES PROFILE"
+                           TextColor="{StaticResource JungleAmber}"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           CharacterSpacing="2" />
+                    <Label Text="{Binding Species.CommonName}"
+                           TextColor="White"
+                           FontSize="28"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding Species.ScientificName}"
+                           TextColor="#D3E5D2"
+                           FontSize="18"
+                           FontAttributes="Italic" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Padding="16">
+                <Grid ColumnDefinitions="Auto,*"
+                      RowDefinitions="Auto,Auto,Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="8">
+                    <Label Grid.Row="0" Grid.Column="0" Text="Local name" FontAttributes="Bold" />
+                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Species.LocalName}" />
+                    <Label Grid.Row="1" Grid.Column="0" Text="Order" FontAttributes="Bold" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Species.Order}" />
+                    <Label Grid.Row="2" Grid.Column="0" Text="Family" FontAttributes="Bold" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Species.Family}" />
+                    <Label Grid.Row="3" Grid.Column="0" Text="Danger" FontAttributes="Bold" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding Species.DangerLevel}" />
+                </Grid>
+            </Border>
+            <Border Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Habitat"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}" />
+                    <Label Text="{Binding Species.Habitat}" />
+                    <BoxView HeightRequest="1"
+                             BackgroundColor="{StaticResource JungleLine}" />
+                    <Label Text="Description"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}" />
+                    <Label Text="{Binding Description}" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="Field sightings"
+                   FontAttributes="Bold"
+                   FontSize="20" />
+            <CollectionView ItemsSource="{Binding Captures}"
+                            HeightRequest="220">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto"
+                              Padding="0,6">
+                            <Label Text="{Binding DateCaptured, StringFormat='{0:g}'}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding AiConfidence, StringFormat='{0:P0}'}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

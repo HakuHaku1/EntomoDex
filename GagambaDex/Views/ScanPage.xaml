@@ -1,0 +1,95 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GagambaDex.Views.ScanPage"
+             Title="Scan">
+    <ScrollView>
+        <VerticalStackLayout Padding="18"
+                             Spacing="14">
+            <Border BackgroundColor="{StaticResource CanopyDark}"
+                    StrokeThickness="0"
+                    Padding="20">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="FIELD NOTES"
+                           TextColor="{StaticResource JungleAmber}"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           CharacterSpacing="2" />
+                    <Label Text="Identify a visitor"
+                           TextColor="White"
+                           FontSize="25"
+                           FontAttributes="Bold" />
+                    <Label Text="Capture a photo or choose one from your gallery."
+                           TextColor="#D3E5D2"
+                           FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+            <Border BackgroundColor="{StaticResource JungleLeaf}"
+                    StrokeThickness="0"
+                    Padding="8">
+                <Image Source="{Binding PhotoPath}"
+                       HeightRequest="220"
+                       Aspect="AspectFit" />
+            </Border>
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center" />
+            <Button Text="Capture insect"
+                    Command="{Binding CapturePhotoCommand}" />
+            <Button Text="Choose image from gallery"
+                    Command="{Binding PickPhotoCommand}"
+                    BackgroundColor="{StaticResource JungleAmber}"
+                    TextColor="{StaticResource CanopyDark}" />
+            <Label Text="{Binding StatusMessage}"
+                   HorizontalTextAlignment="Center" />
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="#B3261E"
+                   HorizontalTextAlignment="Center" />
+            <CollectionView ItemsSource="{Binding Predictions}"
+                            SelectedItem="{Binding SelectedPrediction}"
+                            SelectionMode="Single"
+                            HeightRequest="260">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,5"
+                                Padding="16"
+                                StrokeShape="RoundRectangle 18">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto,Auto,Auto">
+                                <Label Grid.Row="0"
+                                       Text="{Binding CommonName}"
+                                       FontAttributes="Bold"
+                                       FontSize="16" />
+                                <Label Grid.Row="1"
+                                       Text="{Binding ScientificName}"
+                                       FontAttributes="Italic"
+                                       TextColor="{StaticResource JungleMuted}" />
+                                <Label Grid.Row="2"
+                                       Text="{Binding Order}" />
+                                <Label Grid.Row="3"
+                                       Text="{Binding Family}" />
+                                <Label Grid.Column="1"
+                                       Grid.Row="0"
+                                       Text="{Binding Confidence, StringFormat='{0:P1}'}"
+                                       FontAttributes="Bold" />
+                                <Label Grid.Column="1"
+                                       Grid.Row="1"
+                                       Grid.RowSpan="3"
+                                       Text="Likely match"
+                                       IsVisible="{Binding IsLikelyMatch}"
+                                       TextColor="Green"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <Entry Placeholder="Location note"
+                   Text="{Binding LocationNote}" />
+            <Button Text="Save selected prediction"
+                    Command="{Binding SaveSelectedCommand}" />
+            <Button Text="Unknown insect / Add Sighting"
+                    Command="{Binding AddSightingCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
