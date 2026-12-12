@@ -32,6 +32,11 @@ GagambaDex is an offline-first insect field guide and photo-identification app. 
 
 Open `GagambaDex/GagambaDex.csproj` in Visual Studio with the .NET MAUI workload installed, select an available target, and build or run the app. To build Android from the repository root:
 
+group by 
+hakuryu kato
+mikaela orillosa
+luis fernando nival
+
 ```powershell
 dotnet build GagambaDex\GagambaDex.csproj -f net10.0-android
 ```
